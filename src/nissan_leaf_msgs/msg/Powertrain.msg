@@ -1,0 +1,9 @@
+std_msgs/Header header
+
+# Powertrain and torque
+float64 motor_amp
+float64 motor_amp_alternative
+float64 throttle_position
+float64 target_regen_braking_torque_request
+float64 braking_force
+float64 applied_regen_braking_regen_torque

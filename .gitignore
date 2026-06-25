@@ -1,0 +1,35 @@
+# ROS2 build folders
+/build/
+/install/
+/log/
+
+# Python
+*.py[cod]
+__pycache__/
+*.pyo
+*.pyd
+.Python
+
+# CMake and build artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CMakeLists.txt.user
+Makefile
+*.make
+*.cmake
+
+# Editor files
+*.swp
+*~
+.project
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Misc
+.DS_Store
+*.log
+*.tmp
+*.bak
