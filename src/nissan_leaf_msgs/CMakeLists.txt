@@ -12,8 +12,6 @@ find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/SteeringAngle.msg"
-  "msg/WheelSpeed.msg"
-  "msg/VehicleDynamics.msg"
   "msg/Powertrain.msg"
   "msg/Brake.msg"
   "msg/Speed.msg"

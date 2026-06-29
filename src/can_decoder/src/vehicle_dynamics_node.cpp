@@ -1,7 +1,6 @@
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <can_msgs/msg/frame.hpp>
-#include <nissan_leaf_msgs/msg/vehicle_dynamics.hpp>
 #include <nissan_leaf_msgs/msg/steering_angle.hpp>
 #include <nissan_leaf_msgs/msg/powertrain.hpp>
 #include <nissan_leaf_msgs/msg/brake.hpp>
