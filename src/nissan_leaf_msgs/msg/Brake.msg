@@ -1,5 +1,10 @@
 std_msgs/Header header
 
+# Reception time of each contributing CAN frame
+builtin_interfaces/Time pressure_stamp
+builtin_interfaces/Time esp_status_stamp
+builtin_interfaces/Time parking_brake_stamp
+
 # Brake system
 float64 brake_pressure1
 float64 brake_pressure2
