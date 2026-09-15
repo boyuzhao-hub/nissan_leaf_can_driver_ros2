@@ -6,6 +6,8 @@ services:
       target: runtime
     network_mode: host
     init: true
+    stdin_open: true
+    tty: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     environment:

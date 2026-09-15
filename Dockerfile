@@ -34,8 +34,10 @@ WORKDIR /ws
 COPY --from=build /ws/install/ /ws/install/
 COPY CAR-can_AZE0.dbc /ws/CAR-can_AZE0.dbc
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY start_vehicle_can.sh /ws/start_vehicle_can.sh
+RUN chmod +x /entrypoint.sh /ws/start_vehicle_can.sh
 ENV CAN_INTERFACE=can1 \
+    CONFIGURE_CAN=0 \
     VEHICLE_NAMESPACE=car \
     ROS_DOMAIN_ID=0 \
     ROS_LOCALHOST_ONLY=0 \
@@ -43,4 +45,4 @@ ENV CAN_INTERFACE=can1 \
     PYTHONUNBUFFERED=1
 STOPSIGNAL SIGINT
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["driver"]
+CMD ["bash"]

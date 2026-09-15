@@ -70,7 +70,9 @@ sudo modprobe vcan
 sudo ip link add dev vcan0 type vcan
 sudo ip link set vcan0 up
 CAN_INTERFACE=vcan0 docker compose up -d
-docker compose logs --tail=30
+docker compose exec can-driver /entrypoint.sh bash
+# Inside the container:
+./start_vehicle_can.sh vcan0
 ```
 
 In a second terminal, start the subscriber before sending the test frame:
@@ -128,10 +130,29 @@ traffic is absent; do not add termination blindly to an already terminated bus.
 
 ## 4. Start receiving vehicle data
 
+The image starts a shell by default. Rebuild the image after updating this
+repository so it includes `/ws/start_vehicle_can.sh`. Open the container from
+the Jetson host:
+
 ```bash
 CAN_INTERFACE=can1 docker compose up -d
-docker compose logs -f --tail=50
+docker compose exec can-driver /entrypoint.sh bash
 ```
+
+Inside the container (the working directory is `/ws`), start the driver manually:
+
+```bash
+./start_vehicle_can.sh
+# Or select another interface explicitly:
+# ./start_vehicle_can.sh can0
+```
+
+The image sets `CONFIGURE_CAN=0`, so the script uses the CAN interface already
+configured on the host. The script defaults to the `CAN_INTERFACE` environment
+value, with a positional argument taking precedence. ROS output appears in this
+terminal. Press Ctrl+C to stop the driver and return to the shell; type `exit`
+to leave the shell. The Compose container stays running until
+`docker compose down`. Launch the script only once per interface.
 
 For `can0`, substitute `CAN_INTERFACE=can0`. The compose file uses host
 networking so the container can see host SocketCAN interfaces and participate
@@ -143,11 +164,17 @@ shares the host network namespace.
 Equivalent command without Compose:
 
 ```bash
-docker run --rm --init --name nissan-leaf-can --network host \
+docker run --rm -it --init --name nissan-leaf-can --network host \
   --cap-drop ALL --security-opt no-new-privileges \
   -e CAN_INTERFACE=can1 \
   nissan-leaf-can:humble
+# Inside the container:
+./start_vehicle_can.sh
 ```
+
+With `docker run --rm -it`, exiting the main shell stops and removes the
+container. For another shell while it runs, use
+`docker exec -it nissan-leaf-can /entrypoint.sh bash`.
 
 Inspect topics from another terminal. `docker compose exec` does not run the
 image entrypoint automatically, so invoke it explicitly to source ROS:
@@ -168,9 +195,17 @@ timeout 60 candump -L can1 > leaf-car-can.log
 
 Stop with `docker compose down`. CAN remains configured on the host. There is
 no automatic container restart policy, so early tests stay under operator
-control. Check both node processes in the logs if either raw or decoded traffic
-stops. The image entrypoint also accepts arbitrary commands, for example
+control. Check both node processes in the launch terminal if either raw or
+decoded traffic stops. The image entrypoint also accepts arbitrary commands, for example
 `docker run --rm nissan-leaf-can:humble ros2 pkg list`.
+
+For automatic launch, explicitly append `driver` to the image command:
+
+```bash
+docker run --rm --init --network host --cap-drop ALL \
+  --security-opt no-new-privileges -e CAN_INTERFACE=can1 \
+  nissan-leaf-can:humble driver
+```
 
 ## Ethernet subscribers and timestamps
 
@@ -178,6 +213,11 @@ The default ROS domain is 0, namespace is `/car`, and middleware is CycloneDDS.
 Compose accepts `ROS_DOMAIN_ID`, `ROS_LOCALHOST_ONLY`, and `VEHICLE_NAMESPACE`
 environment overrides. Set the same domain on subscribers and build/source
 `nissan_leaf_msgs` there, as described in the main README.
+
+`start_vehicle_can.sh` fixes the ROS domain to 0, namespace to `/car`, and
+middleware to CycloneDDS, matching its native-host behavior. To use the container
+environment overrides for those ROS settings, manually run `/entrypoint.sh driver`
+instead of `./start_vehicle_can.sh`.
 
 If selecting a specific Ethernet interface with CycloneDDS XML, mount the file
 read-only and set its container path. For example, add this to a Compose override

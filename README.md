@@ -21,8 +21,15 @@ After configuring CAN on the Jetson host:
 ```bash
 docker build --platform linux/arm64 -t nissan-leaf-can:humble .
 CAN_INTERFACE=can1 docker compose up -d
-docker compose exec can-driver /entrypoint.sh ros2 topic echo /car/speed
+docker compose exec can-driver /entrypoint.sh bash
+# Inside the container:
+./start_vehicle_can.sh
 ```
+
+The container opens a shell by default. Launch the script manually from `/ws`;
+it uses the host-configured CAN interface (`CONFIGURE_CAN=0` in the image).
+Use `./start_vehicle_can.sh can0` to select another interface. See the Docker
+guide for topic inspection from a second terminal.
 
 ## Published topics
 

@@ -9,7 +9,7 @@ if [[ $# -gt 1 ]]; then
     exit 2
 fi
 
-CAN_INTERFACE="${1:-can1}"
+CAN_INTERFACE="${1:-${CAN_INTERFACE:-can1}}"
 CAN_BITRATE="${CAN_BITRATE:-500000}"
 ROS_DOMAIN_ID=0
 ROS_LOCALHOST_ONLY=0
