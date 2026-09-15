@@ -13,9 +13,14 @@ uint8 shifter_position
 float64 transmission_output_rpm
 float64 transmission_input_rpm
 float64 cruise_speed_request_kph
+# Signed 12-bit values; the DBC does not specify a physical unit.
 float64 motor_amp
 float64 motor_amp_alternative
+# DBC unit: percent
 float64 throttle_position
+# DBC unit: Nm
 float64 target_regen_braking_torque_request
+# DBC unit: N
 float64 braking_force
+# DBC unit: Nm
 float64 applied_regen_braking_regen_torque

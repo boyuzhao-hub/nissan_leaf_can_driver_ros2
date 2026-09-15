@@ -1,0 +1,17 @@
+services:
+  can-driver:
+    image: nissan-leaf-can:humble
+    build:
+      context: .
+      target: runtime
+    network_mode: host
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      CAN_INTERFACE: ${CAN_INTERFACE:-can1}
+      VEHICLE_NAMESPACE: ${VEHICLE_NAMESPACE:-car}
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_LOCALHOST_ONLY: ${ROS_LOCALHOST_ONLY:-0}
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+    stop_grace_period: 10s

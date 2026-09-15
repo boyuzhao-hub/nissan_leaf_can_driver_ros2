@@ -4,6 +4,26 @@ This ROS 2 Humble workspace reads a Nissan Leaf AZE0 SocketCAN interface and
 publishes decoded vehicle data. The bridge is receive-only: it does not send CAN
 frames.
 
+## DBC verification and Jetson Docker deployment
+
+The generated decoder matches `CAR-can_AZE0.dbc` (cantools 41.2.1). The ROS node
+publishes 30 signals from 13 CAN IDs; it does not publish every DBC signal as a
+decoded topic. See the [verification report](docs/DBC_AUDIT.md) for the signal
+table, automated tests and DBC ambiguities, especially steering sign/byte order.
+
+For the Jetson AGX Orin, follow the [Docker deployment guide](docs/JETSON_DOCKER.md).
+It includes an ARM64 build, a virtual-CAN smoke test, passive vehicle CAN setup
+and topic inspection. The Docker configuration is provided; an image has not
+been built in this development environment because Docker is unavailable.
+
+After configuring CAN on the Jetson host:
+
+```bash
+docker build --platform linux/arm64 -t nissan-leaf-can:humble .
+CAN_INTERFACE=can1 docker compose up -d
+docker compose exec can-driver /entrypoint.sh ros2 topic echo /car/speed
+```
+
 ## Published topics
 
 | Topic | Type | Contents |

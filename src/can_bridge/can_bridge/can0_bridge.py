@@ -31,8 +31,17 @@ class CanBridge(Node):
         msg = self.bus.recv(timeout=1.0)
         if msg is None:
             return
+        # can_msgs/Frame represents classic CAN only (including RTR frames).
+        if msg.is_fd or not 0 <= msg.dlc <= 8 or len(msg.data) > 8:
+            return
         frame = Frame()
-        frame.header.stamp = self.get_clock().now().to_msg()
+        # SocketCAN supplies the kernel receive time in the system clock domain.
+        # Using now() here would include time spent waiting in the receive queue.
+        seconds = int(msg.timestamp)
+        carry, nanoseconds = divmod(
+            round((msg.timestamp - seconds) * 1_000_000_000), 1_000_000_000)
+        frame.header.stamp.sec = seconds + carry
+        frame.header.stamp.nanosec = nanoseconds
         frame.id = msg.arbitration_id
         frame.is_extended = bool(msg.is_extended_id)
         frame.is_rtr = bool(msg.is_remote_frame)
@@ -59,6 +68,7 @@ def main(argv=None):
         node = CanBridge(interface=args.interface)
         while rclpy.ok():
             node.spin_once()
+            rclpy.spin_once(node, timeout_sec=0.0)
     except KeyboardInterrupt:
         pass
     finally:
